@@ -67,6 +67,22 @@ async function main() {
   }
   console.log(`  ${brands.length} arac markasi yuklendi (${popular.length} sik kullanilan).`);
 
+  // --- Arac segmentleri (varsayilanlar; ayarlardan yonetilir) ---
+  const segments = [
+    { code: 'HATCHBACK', label: 'Hatchback', sortOrder: 1 },
+    { code: 'SEDAN', label: 'Sedan', sortOrder: 2 },
+    { code: 'SUV', label: 'SUV', sortOrder: 3 },
+    { code: 'VAN', label: 'Van', sortOrder: 4 },
+  ];
+  for (const s of segments) {
+    await prisma.vehicleSegment.upsert({
+      where: { code: s.code },
+      update: { label: s.label, sortOrder: s.sortOrder },
+      create: s,
+    });
+  }
+  console.log(`  ${segments.length} arac segmenti yuklendi.`);
+
   // --- Ornek musteri + arac (opsiyonel demo verisi) ---
   const demo = await prisma.customer.upsert({
     where: { phone: '05551112233' },

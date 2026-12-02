@@ -1,4 +1,4 @@
-import { Prisma, TicketStatus, VehicleSegment } from '@prisma/client';
+import { Prisma, TicketStatus } from '@prisma/client';
 import { prisma } from '../../lib/prisma';
 import { ApiError } from '../../lib/http';
 import { generateTicketCode, generateTrackingToken } from '../../utils/codes';
@@ -19,7 +19,7 @@ export type TicketWithRelations = Prisma.JobTicketGetPayload<{ include: typeof t
 interface CreateTicketInput {
   plate: string;
   brandModel?: string;
-  segment?: VehicleSegment;
+  segment?: string;
   notes?: string;
   serviceIds: number[];
   customer: {
@@ -117,8 +117,8 @@ export async function createTicket(input: CreateTicketInput): Promise<TicketWith
     phone: ticket.vehicle.customer.phone,
     ad: ticket.vehicle.customer.name,
     plaka: ticket.vehicle.plate,
-    estimatedReadyAt: ticket.estimatedReadyAt,
-    trackingToken: ticket.trackingToken,
+    services: ticket.services.map((ts) => ({ name: ts.service.name, price: Number(ts.price) })),
+    total: Number(ticket.totalPrice),
   });
   // Kabul yanitini bekletmeden anlik gonder; hata log satirina yazilir.
   if (intakeRow) void sendQueuedMessage(intakeRow.id).catch(() => undefined);
@@ -167,7 +167,11 @@ export async function notifyTicket(id: number, kind: 'INTAKE' | 'READY') {
   const row =
     kind === 'READY'
       ? await enqueueReadyMessage(base)
-      : await enqueueIntakeMessage({ ...base, estimatedReadyAt: t.estimatedReadyAt, trackingToken: t.trackingToken });
+      : await enqueueIntakeMessage({
+          ...base,
+          services: t.services.map((ts) => ({ name: ts.service.name, price: Number(ts.price) })),
+          total: Number(t.totalPrice),
+        });
   // Buton = anlik gonderim. Toggle kapaliysa row null doner.
   if (!row) return { queued: false, sent: false, error: 'Bu bildirim türü ayarlardan kapalı.' };
   const r = await sendQueuedMessage(row.id);

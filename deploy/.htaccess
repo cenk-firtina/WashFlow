@@ -1,0 +1,17 @@
+# public_html koku: React SPA + /api yonlendirme
+RewriteEngine On
+
+# Authorization header'ini PHP'ye gecir (JWT icin sart)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# /api/* isteklerine dokunma; api/ klasorunun kendi .htaccess'i yonetir
+RewriteRule ^api(/.*)?$ - [L]
+
+# Gercek dosya veya dizinse oldugu gibi servis et
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Kalan tum yollar React uygulamasina (SPA fallback)
+RewriteRule ^ index.html [L]

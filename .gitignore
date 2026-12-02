@@ -33,3 +33,7 @@ client/vite.config.d.ts
 
 # Yerel referans gorselleri (uygulamanin parcasi degil)
 /ornek*.jpeg
+
+# Deploy staging/artifacts (prod config has secrets; zip is generated)
+build_stage/
+deploy.zip

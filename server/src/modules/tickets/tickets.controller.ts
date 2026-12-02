@@ -6,7 +6,7 @@ import * as service from './tickets.service';
 const createSchema = z.object({
   plate: z.string().min(2, 'Plaka zorunlu.'),
   brandModel: z.string().optional(),
-  segment: z.enum(['HATCHBACK', 'SEDAN', 'SUV', 'VAN']).optional(),
+  segment: z.string().min(1).max(40).optional(), // vehicle_segments.code
   notes: z.string().optional(),
   serviceIds: z.array(z.number().int().positive()).min(1, 'En az bir hizmet secin.'),
   customer: z.object({

@@ -29,7 +29,10 @@ export default function BoardPage() {
   const changeStatus = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: TicketStatus }) =>
       (await api.patch(`/tickets/${id}/status`, { status })).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['board'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['board'] });
+      queryClient.invalidateQueries({ queryKey: ['board-completed'] });
+    },
   });
 
   // Manuel WhatsApp bildirimi: READY -> "hazir", digeri -> "teslim aldik".

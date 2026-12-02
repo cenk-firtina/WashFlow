@@ -1,4 +1,4 @@
-import { Prisma, VehicleSegment } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../lib/prisma';
 import { normalizePhone, normalizePlate } from '../../utils/text';
 
@@ -28,7 +28,7 @@ interface CreateCustomerInput {
   name: string;
   phone: string;
   allowMarketingSms?: boolean;
-  vehicle?: { plate: string; brandModel?: string; segment?: VehicleSegment };
+  vehicle?: { plate: string; brandModel?: string; segment?: string };
 }
 
 /** Musteri (ve istege bagli ilk aracini) olusturur. */

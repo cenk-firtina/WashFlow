@@ -48,6 +48,9 @@ export const env = {
       phoneNumberId: optional('WHATSAPP_PHONE_NUMBER_ID'),
       accessToken: optional('WHATSAPP_ACCESS_TOKEN'),
     },
+    // Template image-header gorseli (herkese ayni). Bos ise header eklenmez.
+    // Meta template'i IMAGE header ile onayli olmali, URL herkese acik olmali.
+    headerImageUrl: optional('WHATSAPP_HEADER_IMAGE_URL', `${optional('PUBLIC_BASE_URL', 'http://localhost:4000').replace(/\/+$/, '')}/wp-image.jpeg`),
     // Varsayilan ulke kodu (TR). 05xx -> 905xx donusumu icin.
     defaultCountryCode: optional('WHATSAPP_COUNTRY_CODE', '90'),
     batchSize: toInt('MESSAGE_BATCH_SIZE', 100),

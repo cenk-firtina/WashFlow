@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { ApiError } from '../../lib/http';
 import * as service from './customers.service';
 
-const segmentEnum = z.enum(['HATCHBACK', 'SEDAN', 'SUV', 'VAN']);
+// Segment artik dinamik (vehicle_segments tablosu); kod olarak string saklanir.
+const segmentEnum = z.string().min(1).max(40);
 
 const createSchema = z.object({
   name: z.string().min(2, 'Ad en az 2 karakter.'),

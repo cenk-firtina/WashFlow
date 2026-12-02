@@ -14,11 +14,13 @@ export interface WhatsAppProvider {
    * @param templateName Meta'da onayli template adi
    * @param languageCode Template dil kodu (ör. "tr")
    * @param params       Template body parametreleri (sirali)
+   * @param headerImageUrl Opsiyonel IMAGE header gorsel URL'i (template header'i image ise)
    */
   sendTemplate(
     to: string,
     templateName: string,
     languageCode: string,
     params: string[],
+    headerImageUrl?: string,
   ): Promise<WhatsAppSendResult>;
 }

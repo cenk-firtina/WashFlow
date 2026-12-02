@@ -10,6 +10,7 @@ import SettingsLayout from './pages/settings/SettingsLayout';
 import NotificationSettings from './pages/settings/NotificationSettings';
 import ServiceSettings from './pages/settings/ServiceSettings';
 import BrandSettings from './pages/settings/BrandSettings';
+import SegmentSettings from './pages/settings/SegmentSettings';
 import TrackingPage from './pages/TrackingPage';
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="bildirimler" element={<NotificationSettings />} />
           <Route path="hizmetler" element={<ServiceSettings />} />
           <Route path="markalar" element={<BrandSettings />} />
+          <Route path="segmentler" element={<SegmentSettings />} />
         </Route>
       </Route>
 

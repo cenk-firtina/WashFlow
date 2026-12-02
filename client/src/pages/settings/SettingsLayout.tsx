@@ -1,10 +1,11 @@
-import { Bell, Car, ChevronRight, Tag } from 'lucide-react';
+import { Bell, Car, ChevronRight, Layers, Tag } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 
 const SECTIONS = [
   { to: 'bildirimler', label: 'Bildirimler', desc: 'WhatsApp mesaj ayarları', icon: Bell },
   { to: 'hizmetler', label: 'Hizmetler', desc: 'Hizmet, fiyat, süre & kategori', icon: Tag },
   { to: 'markalar', label: 'Araç Markaları', desc: 'Marka listesi & sık kullanılanlar', icon: Car },
+  { to: 'segmentler', label: 'Araç Segmentleri', desc: 'Segment ekle, düzenle, sırala', icon: Layers },
 ];
 
 export default function SettingsLayout() {

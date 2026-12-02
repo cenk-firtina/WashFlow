@@ -42,20 +42,25 @@ interface IntakeVars {
   phone: string;
   ad: string;
   plaka: string;
-  estimatedReadyAt?: Date | null;
-  trackingToken: string;
+  services: { name: string; price: number | string }[];
+  total: number;
+}
+
+// "350,00 ₺" bicimi (TR).
+function fmtTRY(n: number | string): string {
+  return `${Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
 }
 
 /** INTAKE WhatsApp mesajini (toggle aciksa) kuyruga ekler. */
 export async function enqueueIntakeMessage(v: IntakeVars) {
   if (!(await getBool(SETTING_KEYS.intakeEnabled))) return null;
   const s = await getAllSettings();
-  const saat = v.estimatedReadyAt
-    ? new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(v.estimatedReadyAt)
-    : '-';
-  const link = `${env.publicBaseUrl}/t/${v.trackingToken}`;
-  const params = [v.ad, v.plaka, saat, link];
-  const preview = renderTemplate(s[SETTING_KEYS.tplIntake], { ad: v.ad, plaka: v.plaka, saat, link });
+  // Alinan hizmetler + toplam (tek satir param; template'te {{3}} = hizmetler).
+  const hizmetler =
+    v.services.map((x, i) => `${i + 1}. ${x.name} — ${fmtTRY(x.price)}`).join('\n') +
+    `\nTOPLAM: ${fmtTRY(v.total)}`;
+  const params = [v.ad, v.plaka, hizmetler];
+  const preview = renderTemplate(s[SETTING_KEYS.tplIntake], { ad: v.ad, plaka: v.plaka, hizmetler });
   return enqueueMessage({
     phone: v.phone,
     type: 'INTAKE',
@@ -119,7 +124,9 @@ export interface ProcessResult {
 async function deliver(item: MessageQueue): Promise<{ sent: boolean; error?: string }> {
   const wa = getWhatsAppService();
   const params = Array.isArray(item.params) ? (item.params as string[]) : [];
-  const res = await wa.sendTemplate(item.phone, item.templateName ?? '', item.languageCode, params);
+  const s = await getAllSettings();
+  const headerImageUrl = s[SETTING_KEYS.waHeaderImageUrl] || undefined;
+  const res = await wa.sendTemplate(item.phone, item.templateName ?? '', item.languageCode, params, headerImageUrl);
 
   if (res.success) {
     await prisma.messageQueue.update({

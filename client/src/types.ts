@@ -1,5 +1,6 @@
 export type Role = 'ADMIN' | 'OPERATOR';
-export type VehicleSegment = 'HATCHBACK' | 'SEDAN' | 'SUV' | 'VAN';
+// Segment artik dinamik (vehicle_segments tablosu); kod olarak serbest string.
+export type VehicleSegment = string;
 export type TicketStatus =
   | 'QUEUED'
   | 'WASHING'
@@ -49,6 +50,15 @@ export interface VehicleBrand {
   id: number;
   name: string;
   isPopular: boolean;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface VehicleSegmentOption {
+  id: number;
+  code: string;
+  label: string;
+  sortOrder: number;
   active: boolean;
   createdAt: string;
 }

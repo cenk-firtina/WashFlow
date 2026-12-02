@@ -19,13 +19,6 @@ enum Role {
   OPERATOR
 }
 
-enum VehicleSegment {
-  HATCHBACK
-  SEDAN
-  SUV
-  VAN
-}
-
 enum TicketStatus {
   QUEUED // Sirada
   WASHING // Yikamada
@@ -77,7 +70,7 @@ model Vehicle {
   customerId         Int            @map("customer_id")
   plate              String         @unique @db.VarChar(16) // Buyuk harf, bosluksuz formatli
   brandModel         String?        @map("brand_model") @db.VarChar(120)
-  segment            VehicleSegment @default(SEDAN)
+  segment            String         @default("SEDAN") @db.VarChar(40) // vehicle_segments.code
   lastVisitAt        DateTime?      @map("last_visit_at")
   lastRetentionSmsAt DateTime?      @map("last_retention_sms_at")
 
@@ -185,4 +178,18 @@ model VehicleBrand {
   @@index([isPopular])
   @@index([active])
   @@map("vehicle_brands")
+}
+
+// Arac segment referans/lookup tablosu (Arac Kabul + ayarlardan yonetilir).
+// code: araclarda saklanan deger (ör. SEDAN). label: ekranda gorunen metin.
+model VehicleSegment {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique @db.VarChar(40)
+  label     String   @db.VarChar(60)
+  sortOrder Int      @default(0) @map("sort_order")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([active])
+  @@map("vehicle_segments")
 }

@@ -36,12 +36,13 @@ export class WhatsAppService {
     templateName: string,
     languageCode: string,
     params: string[],
+    headerImageUrl?: string,
   ): Promise<WhatsAppSendResult> {
     const to = toWhatsAppNumber(phone, env.whatsapp.defaultCountryCode);
     if (!/^\d{10,15}$/.test(to)) {
       return { success: false, error: `Gecersiz telefon numarasi: ${phone}` };
     }
-    return this.provider.sendTemplate(to, templateName, languageCode, params);
+    return this.provider.sendTemplate(to, templateName, languageCode, params, headerImageUrl);
   }
 }
 

@@ -4,6 +4,7 @@ import customersRoutes from './modules/customers/customers.routes';
 import vehiclesRoutes from './modules/vehicles/vehicles.routes';
 import servicesRoutes from './modules/services/services.routes';
 import brandsRoutes from './modules/brands/brands.routes';
+import segmentsRoutes from './modules/segments/segments.routes';
 import ticketsRoutes from './modules/tickets/tickets.routes';
 import trackingRoutes from './modules/tracking/tracking.routes';
 import settingsRoutes from './modules/settings/settings.routes';
@@ -18,6 +19,7 @@ api.use('/customers', customersRoutes);
 api.use('/vehicles', vehiclesRoutes);
 api.use('/services', servicesRoutes);
 api.use('/brands', brandsRoutes);
+api.use('/segments', segmentsRoutes);
 api.use('/tickets', ticketsRoutes);
 api.use('/tracking', trackingRoutes); // PUBLIC
 api.use('/settings', settingsRoutes);

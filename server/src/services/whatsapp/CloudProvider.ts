@@ -17,6 +17,7 @@ export class CloudWhatsAppProvider implements WhatsAppProvider {
     templateName: string,
     languageCode: string,
     params: string[],
+    headerImageUrl?: string,
   ): Promise<WhatsAppSendResult> {
     const { apiVersion, phoneNumberId, accessToken } = env.whatsapp.cloud;
     if (!phoneNumberId || !accessToken) {
@@ -24,6 +25,19 @@ export class CloudWhatsAppProvider implements WhatsAppProvider {
     }
 
     const url = `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`;
+    const components: unknown[] = [];
+    // Image header: panelden yuklenen URL oncelikli, yoksa env varsayilani.
+    // Template Meta'da IMAGE header ile onayli olmali.
+    const headerImg = headerImageUrl || env.whatsapp.headerImageUrl;
+    if (headerImg) {
+      components.push({
+        type: 'header',
+        parameters: [{ type: 'image', image: { link: headerImg } }],
+      });
+    }
+    if (params.length) {
+      components.push({ type: 'body', parameters: params.map((text) => ({ type: 'text', text })) });
+    }
     const body = {
       messaging_product: 'whatsapp',
       to,
@@ -31,14 +45,7 @@ export class CloudWhatsAppProvider implements WhatsAppProvider {
       template: {
         name: templateName,
         language: { code: languageCode },
-        components: params.length
-          ? [
-              {
-                type: 'body',
-                parameters: params.map((text) => ({ type: 'text', text })),
-              },
-            ]
-          : [],
+        components,
       },
     };
 

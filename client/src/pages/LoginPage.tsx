@@ -6,7 +6,7 @@ import { useAuth } from '../store/auth';
 export default function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@washflow.local');
+  const [email, setEmail] = useState('admin');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,11 +59,11 @@ export default function LoginPage() {
           className="space-y-4 rounded-3xl border border-white/10 bg-white/95 p-7 shadow-pop backdrop-blur"
         >
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">E-posta</label>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">Kullanıcı Adı</label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-slate-400" />
               <input
-                type="email"
+                type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

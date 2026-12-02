@@ -21,6 +21,8 @@ export const SETTING_KEYS = {
   tplIntake: 'tpl_intake',
   tplReady: 'tpl_ready',
   tplRetention: 'tpl_retention',
+  // Template IMAGE header gorseli (panelden yuklenir). Bos ise env varsayilani kullanilir.
+  waHeaderImageUrl: 'wa_header_image_url',
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
@@ -37,11 +39,12 @@ export const SETTING_DEFAULTS: Record<SettingKey, string> = {
   [SETTING_KEYS.waTplReady]: 'ready_notification',
   [SETTING_KEYS.waTplRetention]: 'retention_notification',
   [SETTING_KEYS.tplIntake]:
-    'Sn. {ad}, {plaka} plakali araciniz teslim alinmistir. Tahmini teslim: {saat}. Takip: {link}',
+    'Sn. {ad}, {plaka} plakali araciniz teslim alinmistir.\n\n{hizmetler}\n\nIslemler tamamlaninca bilgilendirilirsiniz.',
   [SETTING_KEYS.tplReady]:
     'Sn. {ad}, {plaka} plakali aracinizin islemleri tamamlanmistir, teslime hazirdir. Keyifli surusler dileriz.',
   [SETTING_KEYS.tplRetention]:
     '{plaka} temizligi ozledi! Bu haftaya ozel indirim kodunuz: TEMIZ15. Bekleriz.',
+  [SETTING_KEYS.waHeaderImageUrl]: '',
 };
 
 /** Tum ayarlari (varsayilanlarla birlesik) dondurur. */

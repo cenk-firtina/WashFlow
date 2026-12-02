@@ -1,17 +1,93 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock, Loader2, Search, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, ChevronDown, Clock, Loader2, Search, Star, UserPlus, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, apiError } from '../lib/api';
 import { formatTRY } from '../lib/format';
-import type { Service, Ticket, VehicleBrand, VehicleSegment } from '../types';
+import type { Service, Ticket, VehicleBrand, VehicleSegment, VehicleSegmentOption } from '../types';
 
-const SEGMENTS: { value: VehicleSegment; label: string }[] = [
-  { value: 'HATCHBACK', label: 'Hatchback' },
-  { value: 'SEDAN', label: 'Sedan' },
-  { value: 'SUV', label: 'SUV' },
-  { value: 'VAN', label: 'Van' },
-];
+// Aranabilir marka dropdown: yazarak filtreler, listeden secer; listede yoksa
+// yazilan metin serbest marka olarak kalir (bilinmeyen markalar icin).
+function BrandCombobox({ brands, value, onChange }: { brands: VehicleBrand[]; value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Acikken yazilani, kapaliyken secili degeri goster.
+  const inputValue = open ? query : value;
+  const q = query.trim().toLowerCase();
+  const matches = (open && q ? brands.filter((b) => b.name.toLowerCase().includes(q)) : brands)
+    .slice()
+    .sort((a, b) => Number(b.isPopular) - Number(a.isPopular) || a.name.localeCompare(b.name, 'tr'));
+
+  function pick(name: string) {
+    onChange(name);
+    setQuery('');
+    setOpen(false);
+  }
+
+  return (
+    <div className="relative">
+      <div className="relative">
+        <input
+          value={inputValue}
+          onFocus={() => {
+            setQuery('');
+            setOpen(true);
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            onChange(e.target.value); // serbest metin de deger olur
+            setOpen(true);
+          }}
+          onBlur={() => {
+            blurTimer.current = setTimeout(() => setOpen(false), 120);
+          }}
+          placeholder="Marka ara veya seç..."
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 pr-16 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+        />
+        {value && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => pick('')}
+            className="absolute right-8 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            title="Temizle"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      </div>
+
+      {open && (
+        <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+          {matches.length === 0 && (
+            <li className="px-3 py-2 text-sm text-slate-400">Eşleşme yok — yazdığınız marka kullanılacak.</li>
+          )}
+          {matches.map((b) => (
+            <li key={b.id}>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  if (blurTimer.current) clearTimeout(blurTimer.current);
+                }}
+                onClick={() => pick(b.name)}
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-brand-50 ${
+                  b.name === value ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-700'
+                }`}
+              >
+                {b.isPopular && <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />}
+                {b.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function IntakePage() {
   const navigate = useNavigate();
@@ -40,8 +116,17 @@ export default function IntakePage() {
     queryKey: ['brands'],
     queryFn: async () => (await api.get<VehicleBrand[]>('/brands')).data,
   });
-  const popularBrands = brands.filter((b) => b.isPopular);
-  const otherBrands = brands.filter((b) => !b.isPopular);
+
+  const { data: segments = [] } = useQuery({
+    queryKey: ['segments'],
+    queryFn: async () => (await api.get<VehicleSegmentOption[]>('/segments')).data,
+  });
+  // Secili segment listede yoksa ilk aktif segmente don.
+  useEffect(() => {
+    if (segments.length && !segments.some((s) => s.code === segment)) {
+      setSegment(segments[0].code);
+    }
+  }, [segments]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lookup = useMutation({
     mutationFn: async (p: string) => (await api.get('/vehicles/lookup', { params: { plate: p } })).data,
@@ -66,7 +151,14 @@ export default function IntakePage() {
         setAllowMarketingSms(v.customer.allowMarketingSms);
         setLookupState('found');
       } else {
+        // Yeni plaka: onceki kayitli plakadan dolan bilgileri temizle.
         setCustomerId(null);
+        setName('');
+        setPhone('');
+        setBrand('');
+        setModel('');
+        setSegment(segments[0]?.code ?? 'SEDAN');
+        setAllowMarketingSms(true);
         setLookupState('new');
       }
     },
@@ -191,25 +283,7 @@ export default function IntakePage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Marka</label>
-              <select
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-              >
-                <option value="">Marka seçin...</option>
-                {popularBrands.length > 0 && (
-                  <optgroup label="⭐ Sık Kullanılanlar">
-                    {popularBrands.map((b) => (
-                      <option key={b.id} value={b.name}>{b.name}</option>
-                    ))}
-                  </optgroup>
-                )}
-                <optgroup label="Tüm Markalar">
-                  {otherBrands.map((b) => (
-                    <option key={b.id} value={b.name}>{b.name}</option>
-                  ))}
-                </optgroup>
-              </select>
+              <BrandCombobox brands={brands} value={brand} onChange={setBrand} />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Model</label>
@@ -222,13 +296,16 @@ export default function IntakePage() {
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block text-sm font-medium text-slate-700">Segment</label>
-              <div className="flex gap-2">
-                {SEGMENTS.map((s) => (
+              <div className="flex flex-wrap gap-2">
+                {segments.length === 0 && (
+                  <p className="text-sm text-slate-400">Segment tanımlı değil. Ayarlar &gt; Segmentler'den ekleyin.</p>
+                )}
+                {segments.map((s) => (
                   <button
-                    key={s.value}
-                    onClick={() => setSegment(s.value)}
-                    className={`flex-1 rounded-lg border py-2 text-sm font-medium ${
-                      segment === s.value ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 text-slate-600'
+                    key={s.id}
+                    onClick={() => setSegment(s.code)}
+                    className={`min-w-[88px] flex-1 rounded-lg border py-2 text-sm font-medium ${
+                      segment === s.code ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 text-slate-600'
                     }`}
                   >
                     {s.label}

@@ -1,0 +1,22 @@
+# /api klasoru: tum istekleri index.php'ye yonlendir
+RewriteEngine On
+RewriteBase /api/
+
+# Authorization header'ini PHP'ye gecir
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Hassas dosyalari web'den gizle
+<FilesMatch "\.(env|sql|md)$">
+  Require all denied
+</FilesMatch>
+<Files "config.php">
+  Require all denied
+</Files>
+<Files "config.example.php">
+  Require all denied
+</Files>
+
+# Gercek dosya yoksa index.php on-controller'ina yonlendir (sorgu dizesi korunur)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L,QSA]
